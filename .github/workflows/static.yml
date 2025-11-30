@@ -1,0 +1,736 @@
+# Simple workflow for deploying static content to GitHub Pages
+name: Deploy static content to Pages
+
+on:<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Midnight Garden – Digital Apothecary</title>
+  <!-- Import a pair of elegant display fonts from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Spectral+SC:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    /*
+      Midnight Garden Unique Theme
+      This stylesheet defines a dark, opulent aesthetic inspired by gothic apothecaries.
+      The palette combines deep purples, shadowy blacks and metallic lavender accents.
+      Sections use panels with soft gradients, subtle noise and radial highlights to
+      evoke a sense of mysticism. Typography pairs an all‑caps serif for headings
+      with a slightly condensed small caps font for navigation and labels.
+    */
+    :root {
+      --bg: #07040a;
+      --panel: #1e1526;
+      --accent: #b58bd5;      /* metallic lavender */
+      --accent-secondary: #8a67a6; /* muted plum */
+      --text-main: #f4eefc;
+      --text-soft: #c3b6d4;
+      --border-soft: rgba(181,139,213,0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Spectral SC', serif;
+      background: radial-gradient(circle at 30% 0%, #160d24, var(--bg) 65%, #030104);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Layout container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3.5rem;
+    }
+
+    /* Sticky header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: linear-gradient(to bottom, rgba(7,4,10,0.96), rgba(7,4,10,0.92), transparent);
+      border-bottom: 1px solid rgba(181,139,213,0.12);
+      backdrop-filter: blur(14px);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.8rem 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      font-size: 1rem;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.2rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+    }
+
+    .nav-links a {
+      position: relative;
+      padding-bottom: 0.2rem;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 1px;
+      background: var(--accent);
+      transition: width 0.24s ease-out;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    @media (max-width: 720px) {
+      .nav {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .nav-links {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+    }
+
+    /* Panel styling */
+    section {
+      margin-top: 4rem;
+    }
+
+    .panel {
+      background: radial-gradient(circle at top left, rgba(181,139,213,0.18), transparent 55%),
+                  linear-gradient(to bottom, rgba(30,21,38,0.98), rgba(7,4,10,0.98));
+      border-radius: 22px;
+      border: 1px solid var(--border-soft);
+      padding: 2.3rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.02), transparent 60%),
+        radial-gradient(circle at 80% 80%, rgba(0,0,0,0.6), transparent 55%);
+      mix-blend-mode: screen;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .panel-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero section */
+    .hero-kicker {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      display: inline-flex;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero-kicker .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(181,139,213,0.8);
+    }
+
+    .hero-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2.4rem, 5vw, 3.3rem);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    .hero-subtitle {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.26em;
+      color: var(--text-soft);
+      margin-bottom: 1.7rem;
+    }
+
+    .hero-body {
+      max-width: 32rem;
+      font-size: 0.96rem;
+      color: var(--text-soft);
+      margin-bottom: 1.8rem;
+    }
+
+    .hero-body strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 0.65rem 1.7rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 1px solid var(--accent);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.22s ease-out;
+    }
+
+    .btn-primary {
+      background: radial-gradient(circle at top, #d9c0f0, var(--accent));
+      color: #1d1326;
+      box-shadow: 0 0 22px rgba(181,139,213,0.45);
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 28px rgba(181,139,213,0.6);
+    }
+
+    .btn-ghost {
+      color: var(--text-soft);
+      background: rgba(30,21,38,0.7);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(181,139,213,0.1);
+      color: var(--text-main);
+    }
+
+    /* Section headings */
+    .section-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-bottom: 1.1rem;
+    }
+
+    .section-heading {
+      font-family: 'Cinzel', serif;
+      font-size: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-body {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      max-width: 34rem;
+      margin-bottom: 1.4rem;
+    }
+
+    /* Grid layout for product categories */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 880px) {
+      .grid-3 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(181,139,213,0.16), rgba(30,21,38,0.96));
+      border: 1px solid rgba(181,139,213,0.28);
+      border-radius: 18px;
+      padding: 1.35rem 1.2rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(255,255,255,0.05), transparent 65%);
+      opacity: 0.7;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-label {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--text-soft);
+      margin-bottom: 0.45rem;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-text {
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      margin-bottom: 0.8rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .pill {
+      font-size: 0.68rem;
+      border-radius: 999px;
+      padding: 0.3rem 0.75rem;
+      border: 1px solid rgba(181,139,213,0.35);
+      color: var(--text-soft);
+      background: rgba(30,21,38,0.82);
+    }
+
+    .card-link {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+    }
+
+    /* Two-column layout for about/services/contact */
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 2.8fr) minmax(0, 2fr);
+      gap: 2rem;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 880px) {
+      .two-col {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .list-soft {
+      list-style: none;
+      padding-left: 0;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+    }
+
+    .list-soft li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .list-soft .bullet {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 0.25rem;
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(181,139,213,0.18);
+      margin-top: 3rem;
+      padding: 2rem 1.5rem 1rem;
+      font-size: 0.76rem;
+      color: var(--text-soft);
+    }
+
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.7rem;
+      justify-content: space-between;
+    }
+
+    .footer-block h4 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-bottom: 0.55rem;
+      color: var(--text-main);
+    }
+
+    .footer-links {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .footer-links li {
+      margin-bottom: 0.32rem;
+    }
+
+    .footer-links a {
+      color: var(--text-soft);
+      font-size: 0.78rem;
+    }
+
+    .footer-meta {
+      margin-top: 1.3rem;
+      width: 100%;
+      text-align: right;
+      font-size: 0.7rem;
+      color: rgba(200,180,220,0.85);
+    }
+
+    @media (max-width: 720px) {
+      .footer-meta {
+        text-align: left;
+      }
+    }
+
+    .anchor-offset {
+      scroll-margin-top: 80px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="brand-title">MIDNIGHT GARDEN</div>
+        <div class="brand-sub">Digital Apothecary</div>
+      </div>
+      <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#products">Products</a>
+        <a href="#wellness">Wellness</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <div class="container">
+    <main>
+      <!-- Hero Section -->
+      <section id="home" class="anchor-offset">
+        <div class="panel">
+          <div class="panel-content">
+            <div class="hero-kicker"><span class="dot"></span>Dark Botanical Studio</div>
+            <h1 class="hero-title">Midnight&nbsp;Garden</h1>
+            <div class="hero-subtitle">Where witches plant their dreams</div>
+            <p class="hero-body">
+              <strong>Midnight Garden</strong> is a one‑of‑a‑kind digital apothecary. We craft
+              botanical recipes, self‑care pods and mystical art prints for women who lead with
+              intuition and bloom in the night. Our creations blend structure with spellwork,
+              reminding you that your to‑do list can sit beside your rituals and your grief can
+              coexist with your glow‑up.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#products">Shop the collection</a>
+              <a class="btn btn-ghost" href="#wellness">Explore wellness pods</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Products Overview -->
+      <section id="products" class="anchor-offset">
+        <div class="panel">
+          <div class="panel-content">
+            <div class="section-kicker">The Boutique</div>
+            <h2 class="section-heading">Shop our Potions & Prints</h2>
+            <p class="section-body">
+              Each product line is designed to hold your magic and your reality: the teas and the
+              deadlines, the shadow work and the spreadsheets. Choose your path below.
+            </p>
+            <div class="grid-3">
+              <!-- Herbal blends -->
+              <article class="card">
+                <div class="card-content">
+                  <div class="card-label">Collection I</div>
+                  <h3 class="card-title">Herbal Blends & Recipes</h3>
+                  <p class="card-text">
+                    A digital cookbook of teas, incense and potion recipes inspired by ancient
+                    apothecaries. Each blend comes with correspondences and ritual notes.
+                  </p>
+                  <div class="pill-row">
+                    <span class="pill">Dark Moon Tea</span>
+                    <span class="pill">Protection Incense</span>
+                    <span class="pill">Love Elixir</span>
+                  </div>
+                  <a class="card-link" href="#">View blends →</a>
+                </div>
+              </article>
+              <!-- Wellness pods -->
+              <article class="card">
+                <div class="card-content">
+                  <div class="card-label">Collection II</div>
+                  <h3 class="card-title">Self‑Care & Wellness Pods</h3>
+                  <p class="card-text">
+                    Guided audio rituals and meditative prompts delivered as digital pods. Tune in for
+                    grounding, shadow work or lunar check‑ins wherever you are.
+                  </p>
+                  <div class="pill-row">
+                    <span class="pill">Grounding Meditation</span>
+                    <span class="pill">Shadow Journal Pod</span>
+                    <span class="pill">Moon Sync Ritual</span>
+                  </div>
+                  <a class="card-link" href="#wellness">Listen now →</a>
+                </div>
+              </article>
+              <!-- Botanical prints -->
+              <article class="card">
+                <div class="card-content">
+                  <div class="card-label">Collection III</div>
+                  <h3 class="card-title">Botanical & Occult Prints</h3>
+                  <p class="card-text">
+                    Printable art inspired by poisonous herbs, lunar cycles and occult diagrams. Add
+                    a touch of dark glamour to your sacred space.
+                  </p>
+                  <div class="pill-row">
+                    <span class="pill">Venus Flytrap Illustration</span>
+                    <span class="pill">Lunar Diagram</span>
+                    <span class="pill">Sigil Series</span>
+                  </div>
+                    <a class="card-link" href="#">View prints →</a>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Wellness Section -->
+      <section id="wellness" class="anchor-offset">
+        <div class="panel">
+          <div class="panel-content two-col">
+            <div>
+              <div class="section-kicker">Inner alchemy</div>
+              <h2 class="section-heading">Self‑Care & Wellness Pods</h2>
+              <p class="section-body">
+                Your rituals deserve to be as portable as your phone. Our wellness pods are
+                downloadable audio experiences combining guided meditation, breathwork and gentle
+                prompts. Perfect for grounding on a lunch break, journaling after work or syncing
+                with the phases of the moon. Each pod is accompanied by a PDF companion page for
+                deeper reflection.
+              </p>
+              <ul class="list-soft">
+                <li><span class="bullet"></span><span><strong>Grounding Meditation:</strong> a 10‑minute audio to root you in your body.</span></li>
+                <li><span class="bullet"></span><span><strong>Shadow Journal Pod:</strong> gentle prompts to explore the parts of yourself you hide.</span></li>
+                <li><span class="bullet"></span><span><strong>Moon Sync Ritual:</strong> align your energy with the current lunar phase.</span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="section-body">
+                These pods are delivered via instant digital download. Listen with headphones for the
+                full immersive effect. For best results, pair your favourite pod with one of our
+                herbal teas or light an incense from the apothecary. You are the spell; we just
+                provide the soundtrack.
+              </p>
+              <a class="btn btn-primary" href="#">Explore Pods</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About Section -->
+      <section id="about" class="anchor-offset">
+        <div class="panel">
+          <div class="panel-content two-col">
+            <div>
+              <div class="section-kicker">The Maker</div>
+              <h2 class="section-heading">Behind the Garden</h2>
+              <p class="section-body">
+                I’m Cydnie, founder of Midnight Garden—an ordained minister, notary and digital
+                designer. This studio was created for women like me: exhausted yet evolving, soft
+                yet strong. Here you’ll find tools to organize your life and reclaim your magic.
+              </p>
+              <p class="section-body">
+                My design language speaks in velvet black, antique lavender and botanical ink.
+                Everything I make is infused with ritual—from the way I brew my tea to the way I
+                lay out a planner page. In the Midnight Garden, the mundane and the mystical live
+                side by side.
+              </p>
+            </div>
+            <div>
+              <ul class="list-soft">
+                <li><span class="bullet"></span><span>Ordained minister & ceremony writer</span></li>
+                <li><span class="bullet"></span><span>Kentucky notary & loan signing agent</span></li>
+                <li><span class="bullet"></span><span>Digital studio owner & designer</span></li>
+                <li><span class="bullet"></span><span>Lover of herbs, moonlight and slow rituals</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact Section -->
+      <section id="contact" class="anchor-offset">
+        <div class="panel">
+          <div class="panel-content two-col">
+            <div>
+              <div class="section-kicker">Contact</div>
+              <h2 class="section-heading">Enter the Garden</h2>
+              <p class="section-body">
+                Questions about products, custom ritual work or collaborations? We’d love to hear
+                from you. Midnight Garden is intentionally small and personal—drop us a line and
+                we’ll respond within 24 hours.
+              </p>
+              <ul class="list-soft">
+                <li><span class="bullet"></span><span><strong>Email:</strong> <a href="mailto:TheeMidnightGarden@gmail.com">TheeMidnightGarden@gmail.com</a></span></li>
+                <li><span class="bullet"></span><span><strong>Etsy:</strong> your Midnight Garden storefront</span></li>
+                <li><span class="bullet"></span><span><strong>Pinterest:</strong> inspiration board of rituals & décor</span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="section-body">
+                Our contact form is simple: share your name, email, what you’re reaching out about
+                and a brief message. Whether you need a custom spell recipe, are curious about the
+                wellness pods or want to commission artwork, we’re here to help.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-block">
+        <h4>Midnight Garden</h4>
+        <p>Digital apothecary for witches who bloom in the dark.</p>
+      </div>
+      <div class="footer-block">
+        <h4>Explore</h4>
+        <ul class="footer-links">
+          <li><a href="#products">Shop</a></li>
+          <li><a href="#wellness">Wellness Pods</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </div>
+      <div class="footer-block">
+        <h4>Connect</h4>
+        <ul class="footer-links">
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">Pinterest</a></li>
+        </ul>
+      </div>
+      <div class="footer-meta">
+        © 2025 Midnight Garden. Crafted in the shadows with love.
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
+
+  # Runs on pushes targeting the default branch
+  push:
+    branches: ["main"]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  # Single deploy job since we're just deploying
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Upload entire repository
+          path: '.'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
